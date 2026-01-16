@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Spring Ollama AI</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        /* THEMES */
+        body.dark {
+            background: #343541;
+            color: #ececf1;
+        }
+
+        body.light {
+            background: #f7f7f8;
+            color: #111;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 240px;
+            padding: 15px;
+            background: #202123;
+        }
+
+        body.light .sidebar {
+            background: #ffffff;
+            border-right: 1px solid #ddd;
+        }
+
+        .sidebar h2 {
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .sidebar button {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Main */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-area {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .msg {
+            max-width: 750px;
+            margin: 0 auto 20px;
+            padding: 15px;
+            border-radius: 8px;
+            line-height: 1.6;
+        }
+
+        .user {
+            background: #343541;
+        }
+
+        .bot {
+            background: #444654;
+        }
+
+        body.light .user {
+            background: #e5e5ea;
+        }
+
+        body.light .bot {
+            background: #ffffff;
+            border: 1px solid #ddd;
+        }
+
+        /* Input */
+        .input-box {
+            padding: 15px;
+            display: flex;
+            background: #40414f;
+        }
+
+        body.light .input-box {
+            background: #ffffff;
+            border-top: 1px solid #ddd;
+        }
+
+        .input-box input {
+            flex: 1;
+            padding: 14px;
+            border-radius: 8px;
+            border: none;
+            font-size: 15px;
+        }
+
+        .input-box button {
+            margin-left: 10px;
+            padding: 14px 20px;
+            border: none;
+            background: #19c37d;
+            color: black;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body class="dark">
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <h2>🤖 Spring Ollama AI</h2>
+
+    <button onclick="newChat()">➕ New Chat</button>
+    <button onclick="toggleTheme()">🌙 / ☀ Toggle</button>
+</div>
+
+<!-- Main -->
+<div class="main">
+    <div id="chat" class="chat-area"></div>
+
+    <div class="input-box">
+        <input type="text" id="q" placeholder="Message AI..." />
+        <button onclick="send()">Send</button>
+    </div>
+</div>
+
+<script>
+    let chat = document.getElementById("chat");
+
+    /* LOAD HISTORY */
+    window.onload = () => {
+        const saved = localStorage.getItem("chat_history");
+        const theme = localStorage.getItem("theme");
+
+        if (saved) chat.innerHTML = saved;
+        if (theme) document.body.className = theme;
+    };
+
+    /* SEND MESSAGE */
+    function send() {
+        const input = document.getElementById("q");
+        const text = input.value.trim();
+        if (!text) return;
+
+        chat.innerHTML += `<div class="msg user"><b>You</b><br>${text}</div>`;
+        input.value = "";
+
+        fetch(`/chat?q=${encodeURIComponent(text)}`)
+            .then(res => res.text())
+            .then(data => {
+                chat.innerHTML += `<div class="msg bot"><b>AI</b><br>${data}</div>`;
+                saveHistory();
+                chat.scrollTop = chat.scrollHeight;
+            });
+    }
+
+    /* SAVE CHAT (DB-LIKE) */
+    function saveHistory() {
+        localStorage.setItem("chat_history", chat.innerHTML);
+    }
+
+    /* NEW CHAT */
+    function newChat() {
+        if (confirm("Clear chat history?")) {
+            chat.innerHTML = "";
+            localStorage.removeItem("chat_history");
+        }
+    }
+
+    /* THEME TOGGLE */
+    function toggleTheme() {
+        if (document.body.className === "dark") {
+            document.body.className = "light";
+            localStorage.setItem("theme", "light");
+        } else {
+            document.body.className = "dark";
+            localStorage.setItem("theme", "dark");
+        }
+    }
+</script>
+
+</body>
+</html>
